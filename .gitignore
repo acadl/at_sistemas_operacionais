@@ -1,0 +1,8 @@
+# Área de testes e logs gerados pelo programa
+laboratorio/
+logs/*
+!logs/.gitkeep
+
+# Python e relatório intermediário
+__pycache__/
+relatorio/_montado.md

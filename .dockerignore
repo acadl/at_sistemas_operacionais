@@ -1,0 +1,3 @@
+# Só o código entra no contexto do build
+*
+!src/monte_carlo.py

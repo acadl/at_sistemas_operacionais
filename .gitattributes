@@ -1,0 +1,5 @@
+# Scripts com fim de linha do Windows (CRLF) não rodam no Linux.
+# Isto força LF em todos os textos, mesmo com o commit feito no Windows.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
