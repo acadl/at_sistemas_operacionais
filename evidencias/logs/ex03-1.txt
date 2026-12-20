@@ -1,0 +1,48 @@
+=== ex03-1 | Arquivos e pipelines de filtragem ===
+
+$ cd laboratorio && pwd
+/home/ailton-costa/Desktop/sistemas operacionais/at_sistemas_operacionais/laboratorio
+
+$ mkdir -p ex03/logs ex03/saida && cd ex03
+
+# Trabalha em uma cópia do log do sistema; o original não é tocado
+
+$ journalctl -n 5000 --no-pager > logs/sistema.log 2>/dev/null; wc -l logs/sistema.log
+5005 logs/sistema.log
+
+$ cp /var/log/dpkg.log logs/ && touch saida/vazio.txt && mv saida/vazio.txt saida/rascunho.txt
+
+$ find . -type f | sort
+./logs/dpkg.log
+./logs/sistema.log
+./saida/rascunho.txt
+
+$ find . -type f -name "*.log" | xargs wc -l
+   399 ./logs/dpkg.log
+  5005 ./logs/sistema.log
+  5404 total
+
+$ rm saida/rascunho.txt && ls saida | wc -l
+0
+
+# Pipeline 1: quantas operações de cada tipo o dpkg registrou
+
+$ cat logs/dpkg.log | awk '{print $3}' | sort | uniq -c | sort -nr | head -n 6
+    286 status
+     49 configure
+     33 install
+     16 upgrade
+     12 startup
+      3 trigproc
+
+# Pipeline 2: quais programas mais registraram erros, falhas ou avisos
+
+$ grep -iE 'error|fail|warn' logs/sistema.log | awk '{print $5}' | sed -E 's/\[[0-9]+\]?:?//; s/:$//' | sort | uniq -c | sort -nr | head -n 8 | tee saida/resumo.txt
+    145 google-chrome.desktop
+     56 systemd
+     23 gnome-shell
+     16 firmware-updater.firmware-notifier
+     15 containerd
+     12 xdg-desktop-portal-gnome
+     12 ptyxis
+      8 kernel

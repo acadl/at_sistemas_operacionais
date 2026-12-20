@@ -1,0 +1,35 @@
+=== ex12-1 | Build e execução parametrizada ===
+
+$ cat Dockerfile | grep -vE "^#|^$"
+FROM python:3.14-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY src/monte_carlo.py .
+RUN mkdir logs
+ENTRYPOINT ["python3", "monte_carlo.py"]
+CMD ["--modo", "paralelo", "--samples", "20000000", "--n-tasks", "32"]
+
+$ docker build -q -t at-monte-carlo .
+sha256:a585f814e608c44c88f9895fcd2ba1d9924205bf0e3ee8fe2f7cef9c77175bdb
+
+$ docker images at-monte-carlo
+IMAGE                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+at-monte-carlo:latest   a585f814e608        180MB         43.8MB        
+
+# Os parâmetros depois do nome da imagem vão para o programa
+
+$ docker run --rm --user 1000:1000 -v "/home/ailton-costa/Desktop/sistemas operacionais/at_sistemas_operacionais/logs:/app/logs" at-monte-carlo --modo paralelo --samples 4000000 --workers 2 --n-tasks 10 --log-file logs/ex12-teste.log
+=== CONFIGURAÇÃO ===
+  Python 3.14.11, 16 núcleo(s) disponível(is)
+  samples=4000000  workers=2  n_tasks=10  chunk_size=400000
+
+=== VERSÃO PARALELA ===
+  PID principal: 1
+  PIDs workers : 7 8
+  Blocos por worker: 7: 5, 8: 5
+  Tarefas asyncio  : 20 (0 ciclos completos)
+  Log: logs/ex12-teste.log
+  pi estimado   : 3.14274400
+  Erro absoluto : 0.00115135
+  Tempo paralelo: 0.726 s
+

@@ -1,0 +1,125 @@
+=== ex12-2 | Processos do container vistos do host ===
+
+$ docker run -d --name at-mc --user 1000:1000 -v "/home/ailton-costa/Desktop/sistemas operacionais/at_sistemas_operacionais/logs:/app/logs" at-monte-carlo --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+7662df6be44b74870708b5accd659814823ea64bc10d0927cb9b3a87fdb45786
+
+# Processo principal do container, com o PID que ele tem no host
+
+$ PID=$(docker inspect -f '{{.State.Pid}}' at-mc); echo $PID
+191164
+
+$ pstree -p $PID
+python3(191164)-+-python3(191213)
+                |-python3(191214)
+                |-python3(191215)
+                |-python3(191216)
+                |-python3(191217)
+                |-python3(191218)
+                |-python3(191219)
+                |-python3(191220)
+                |-python3(191221)
+                |-python3(191222)
+                |-python3(191223)
+                |-python3(191224)
+                |-python3(191225)
+                |-python3(191226)
+                |-python3(191227)
+                |-python3(191228)
+                |-{python3}(191229)
+                |-{python3}(191230)
+                `-{python3}(191231)
+
+$ ps -o pid,ppid,user,psr,stat,%cpu,%mem,rss,cmd -p $PID --ppid $PID
+    PID    PPID USER     PSR STAT %CPU %MEM   RSS CMD
+ 191164  191140 ailton-+   1 Ssl  18.2  0.0 32216 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191213  191164 ailton-+   9 R    96.1  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191214  191164 ailton-+   3 R    99.4  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191215  191164 ailton-+   0 R    98.9  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191216  191164 ailton-+   6 R    98.3  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191217  191164 ailton-+  14 R    96.7  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191218  191164 ailton-+   7 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191219  191164 ailton-+   8 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191220  191164 ailton-+   1 R    94.5  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191221  191164 ailton-+  10 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191222  191164 ailton-+  11 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191223  191164 ailton-+  12 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191224  191164 ailton-+  13 R    99.4  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191225  191164 ailton-+  14 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191226  191164 ailton-+   4 R     100  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191227  191164 ailton-+   5 R    90.0  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+ 191228  191164 ailton-+  15 R     101  0.0 26188 python3 monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex12.log
+
+# NSpid: PID no host e PID dentro do container (o principal é o 1)
+
+$ grep -H NSpid /proc/$PID/status $(pgrep -P $PID | sed "s|.*|/proc/&/status|")
+/proc/191164/status:NSpid:	191164	1
+/proc/191213/status:NSpid:	191213	7
+/proc/191214/status:NSpid:	191214	8
+/proc/191215/status:NSpid:	191215	9
+/proc/191216/status:NSpid:	191216	10
+/proc/191217/status:NSpid:	191217	11
+/proc/191218/status:NSpid:	191218	12
+/proc/191219/status:NSpid:	191219	13
+/proc/191220/status:NSpid:	191220	14
+/proc/191221/status:NSpid:	191221	15
+/proc/191222/status:NSpid:	191222	16
+/proc/191223/status:NSpid:	191223	17
+/proc/191224/status:NSpid:	191224	18
+/proc/191225/status:NSpid:	191225	19
+/proc/191226/status:NSpid:	191226	20
+/proc/191227/status:NSpid:	191227	21
+/proc/191228/status:NSpid:	191228	22
+
+$ pidstat -u -r -p $PID,$(pgrep -d, -P $PID) 3 1 | grep -v Average
+Linux 7.0.0-43-generic (acadl-ubuntu) 	12/19/26 	_x86_64_	(16 CPU)
+
+22:04:14      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+22:04:17     1000    191164    0.33    0.00    0.00    0.33    0.33     1  python3
+22:04:17     1000    191213   99.67    0.00    0.00    0.00   99.67     9  python3
+22:04:17     1000    191214   96.35    1.33    0.00    1.66   97.67     3  python3
+22:04:17     1000    191215   99.67    0.00    0.00    0.00   99.67     0  python3
+22:04:17     1000    191216   99.67    0.00    0.00    0.00   99.67     6  python3
+22:04:17     1000    191217   99.67    0.00    0.00    0.00   99.67    10  python3
+22:04:17     1000    191218   99.67    0.00    0.00    0.00   99.67     7  python3
+22:04:17     1000    191219   99.34    0.00    0.00    0.33   99.34     8  python3
+22:04:17     1000    191220   99.00    0.00    0.00    0.66   99.00     1  python3
+22:04:17     1000    191221   99.67    0.00    0.00    0.00   99.67     2  python3
+22:04:17     1000    191222   99.67    0.00    0.00    0.00   99.67    11  python3
+22:04:17     1000    191223   98.01    0.00    0.00    1.33   98.01    12  python3
+22:04:17     1000    191224   99.00    0.00    0.00    0.66   99.00     5  python3
+22:04:17     1000    191225   99.67    0.00    0.00    0.00   99.67    14  python3
+22:04:17     1000    191226   97.67    0.00    0.00    2.33   97.67     4  python3
+22:04:17     1000    191227   99.67    0.00    0.00    0.00   99.67    13  python3
+22:04:17     1000    191228   99.67    0.00    0.00    0.00   99.67    15  python3
+
+22:04:14      UID       PID  minflt/s  majflt/s     VSZ     RSS   %MEM  Command
+22:04:17     1000    191164      0.33      0.00  262252   31884   0.08  python3
+22:04:17     1000    191213      1.66      0.00   41008   25972   0.07  python3
+22:04:17     1000    191214      2.66      0.00   41008   25892   0.06  python3
+22:04:17     1000    191215      2.66      0.00   41008   25972   0.07  python3
+22:04:17     1000    191216      2.99      0.00   41008   25972   0.07  python3
+22:04:17     1000    191217      2.33      0.00   41008   25972   0.07  python3
+22:04:17     1000    191218      2.33      0.00   41008   25884   0.06  python3
+22:04:17     1000    191219      2.33      0.00   41008   25792   0.06  python3
+22:04:17     1000    191220      2.33      0.00   41008   25900   0.06  python3
+22:04:17     1000    191221      2.33      0.00   41008   25964   0.07  python3
+22:04:17     1000    191222      2.66      0.00   41008   25900   0.06  python3
+22:04:17     1000    191223      2.66      0.00   41008   25964   0.07  python3
+22:04:17     1000    191224      2.99      0.00   41008   25908   0.06  python3
+22:04:17     1000    191225      2.33      0.00   41008   25964   0.07  python3
+22:04:17     1000    191226      2.33      0.00   41008   25964   0.07  python3
+22:04:17     1000    191227      2.33      0.00   41008   25972   0.07  python3
+22:04:17     1000    191228      2.33      0.00   41008   25900   0.06  python3
+
+
+
+$ docker stats --no-stream at-mc
+CONTAINER ID   NAME      CPU %      MEM USAGE / LIMIT     MEM %     NET I/O         BLOCK I/O   PIDS
+7662df6be44b   at-mc     1583.07%   61.28MiB / 38.09GiB   0.16%     6.48kB / 126B   0B / 0B     20
+
+# O log, escrito dentro do container, já aparece no host
+
+$ ls -l logs/ex12.log; grep PROGRESSO logs/ex12.log | tail -n 2
+-rw-r--r-- 1 ailton-costa ailton-costa 10718 Dec 19 22:04 logs/ex12.log
+2026-12-20 01:04:17.655 | pid=1 | PROGRESSO |   9.4% | blocos 48/512 | pi parcial=3.141475
+2026-12-20 01:04:18.156 | pid=1 | PROGRESSO |  10.9% | blocos 56/512 | pi parcial=3.141538

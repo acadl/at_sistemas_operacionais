@@ -1,0 +1,50 @@
+=== ex06-1 | Dispositivos, partições e montagens ===
+
+$ lsblk -e 7 -o NAME,TYPE,SIZE,FSTYPE,FSUSE%,MOUNTPOINTS,PARTTYPENAME
+NAME   TYPE   SIZE FSTYPE FSUSE% MOUNTPOINTS PARTTYPENAME
+sda    disk   1.8T                           
+├─sda1 part    16M                           Microsoft reserved
+└─sda2 part   1.8T ntfs                      Microsoft basic data
+sdb    disk 894.3G                           
+├─sdb1 part   200M vfat                      EFI System
+├─sdb2 part    16M                           Microsoft reserved
+├─sdb3 part 893.1G ntfs                      Microsoft basic data
+└─sdb4 part   918M ntfs                      Windows recovery environment
+sdc    disk 111.8G                           
+├─sdc1 part     1G vfat       1% /boot/efi   EFI System
+├─sdc2 part   7.6G swap          [SWAP]      Linux swap
+└─sdc3 part 103.1G ext4      58% /           Linux filesystem
+
+$ sudo fdisk -l 2>/dev/null | grep -vE "loop" | grep -E "^Disk /dev|^Disklabel|^Device|^/dev"
+Disk /dev/sda: 1.82 TiB, 2000398934016 bytes, 3907029168 sectors
+Disklabel type: gpt
+Device     Start        End    Sectors  Size Type
+/dev/sda1     34      32767      32734   16M Microsoft reserved
+/dev/sda2  32768 3907026943 3906994176  1.8T Microsoft basic data
+Disk /dev/sdb: 894.25 GiB, 960197124096 bytes, 1875385008 sectors
+Disklabel type: gpt
+Device          Start        End    Sectors   Size Type
+/dev/sdb1        2048     411647     409600   200M EFI System
+/dev/sdb2      411648     444415      32768    16M Microsoft reserved
+/dev/sdb3      444416 1873502207 1873057792 893.1G Microsoft basic data
+/dev/sdb4  1873502208 1875382271    1880064   918M Windows recovery environment
+Disk /dev/sdc: 111.79 GiB, 120034123776 bytes, 234441648 sectors
+Disklabel type: gpt
+Device        Start       End   Sectors   Size Type
+/dev/sdc1      2048   2203647   2201600     1G EFI System
+/dev/sdc2   2203648  18204671  16001024   7.6G Linux swap
+/dev/sdc3  18204672 234438655 216233984 103.1G Linux filesystem
+
+$ df -hT -x tmpfs -x squashfs -x efivarfs -x overlay
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sdc3      ext4  101G   59G   38G  61% /
+/dev/sdc1      vfat  1.1G  6.4M  1.1G   1% /boot/efi
+
+$ grep -vE "^#|^$" /etc/fstab
+/dev/disk/by-uuid/0ed6afd2-d9da-4409-9ba4-361b51ed3a4b none swap sw 0 0
+/dev/disk/by-uuid/4b60a610-d68c-462c-8f59-6d3fd1621e07 / ext4 defaults 0 1
+/dev/disk/by-uuid/2DED-D508 /boot/efi vfat defaults 0 1
+
+$ swapon --show
+NAME      TYPE      SIZE USED PRIO
+/dev/sdc2 partition 7.6G   0B   -1

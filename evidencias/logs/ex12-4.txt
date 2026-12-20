@@ -1,0 +1,19 @@
+=== ex12-4 | Host x container e limite de CPU ===
+
+# Mesma carga nos dois ambientes, 3 vezes, alternando: 320000000 pontos, 16 workers
+    rodada           host      container
+         1        9.307 s       12.165 s
+         2        9.352 s       12.413 s
+         3        9.384 s       12.322 s
+
+$ python3 --version
+Python 3.14.4
+
+$ docker run --rm --entrypoint python3 at-monte-carlo --version
+Python 3.14.11
+
+# Limite de recursos: mesmos workers, mas só 1 núcleo de CPU permitido pelo cgroup
+
+$ docker run --rm --cpus 1 --memory 512m --user 1000:1000 -v "/home/ailton-costa/Desktop/sistemas operacionais/at_sistemas_operacionais/logs:/app/logs" at-monte-carlo --modo paralelo --samples 320000000 --workers 16 --n-tasks 128 --log-file logs/ex12-limite.log | grep -E 'núcleo|Tempo'
+  Python 3.14.11, 16 núcleo(s) disponível(is)
+  Tempo paralelo: 200.452 s

@@ -1,0 +1,27 @@
+=== ex07-3 | Processos do serviço ===
+
+$ PID=$(systemctl show -p MainPID --value systemd-journald); echo $PID
+387
+
+$ ps -o pid,ppid,user,stat,%cpu,%mem,etime,cmd -p $PID
+    PID    PPID USER     STAT %CPU %MEM     ELAPSED CMD
+    387       1 root     S<s   0.0  0.0       43:42 /usr/lib/systemd/systemd-journald
+
+$ cat /proc/$PID/cgroup
+0::/system.slice/systemd-journald.service
+
+$ top -b -d 1 -n 2 -p $PID | tail -n 2
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+    387 root      19  -1   59464  28992  27076 S   0.0   0.1   0:00.62 systemd-journal
+
+# Controle: reiniciar o cron (serviço não crítico) troca o processo por outro
+
+$ systemctl show cron -p MainPID,ActiveState
+ActiveState=active
+MainPID=1899
+
+$ sudo systemctl restart cron
+
+$ systemctl show cron -p MainPID,ActiveState
+ActiveState=active
+MainPID=130534

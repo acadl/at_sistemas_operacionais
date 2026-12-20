@@ -1,0 +1,117 @@
+=== ex05-1 | Armazenamento e entrada no sysfs ===
+
+$ ls /sys
+block
+bus
+class
+dev
+devices
+firmware
+fs
+hypervisor
+kernel
+module
+power
+
+$ findmnt /sys
+TARGET SOURCE FSTYPE OPTIONS
+/sys   sysfs  sysfs  rw,nosuid,nodev,noexec,relatime
+
+# Armazenamento (sem loop e ram). size está em setores de 512 bytes
+
+$ ls -l /sys/block | grep -vE "loop|ram" | cut -c1-150
+total 0
+lrwxrwxrwx 1 root root 0 Dec 19 17:43 sda -> ../devices/pci0000:00/0000:00:01.2/0000:02:00.1/ata1/host0/target0:0:0/0:0:0:0/block/sda
+lrwxrwxrwx 1 root root 0 Dec 19 17:43 sdb -> ../devices/pci0000:00/0000:00:01.2/0000:02:00.1/ata3/host2/target2:0:0/2:0:0:0/block/sdb
+lrwxrwxrwx 1 root root 0 Dec 19 17:43 sdc -> ../devices/pci0000:00/0000:00:01.2/0000:02:00.1/ata5/host4/target4:0:0/4:0:0:0/block/sdc
+
+DISCO           GiB ROTACIONAL REMOVIVEL  MODELO
+sda          1863.0          1         0  WDC WD20PURZ-85G
+sdb           894.3          0         0  KINGSTON SA400S3
+sdc           111.8          0         0  SSD 120GB       
+
+$ DISCO=$(lsblk -dno NAME,TYPE | awk '$2 == "disk" && $1 !~ /ram/ {print $1; exit}'); echo $DISCO
+sda
+
+$ cat /sys/block/$DISCO/queue/scheduler
+none [mq-deadline] 
+
+$ cat /sys/block/$DISCO/stat
+     310        0    10288     1247        0        0        0        0        0      924     1247        0        0        0        0        0        0
+
+# Dispositivos de entrada
+
+$ ls /sys/class/input
+event0
+event1
+event10
+event11
+event12
+event13
+event14
+event15
+event16
+event17
+event18
+event19
+event2
+event20
+event21
+event22
+event3
+event4
+event5
+event6
+event7
+event8
+event9
+input0
+input1
+input10
+input11
+input12
+input13
+input14
+input15
+input16
+input17
+input18
+input19
+input2
+input20
+input21
+input22
+input23
+input24
+input25
+input3
+input4
+input5
+input9
+mice
+mouse0
+
+$ grep -H . /sys/class/input/input*/name
+/sys/class/input/input0/name:Power Button
+/sys/class/input/input1/name:Power Button
+/sys/class/input/input10/name:USB Gaming Mouse
+/sys/class/input/input11/name:USB Gaming Mouse Consumer Control
+/sys/class/input/input12/name:USB Gaming Mouse
+/sys/class/input/input13/name:MSI MYSTIC LIGHT 
+/sys/class/input/input14/name:Corsair CORSAIR VOID ELITE Wireless Gaming Dongle
+/sys/class/input/input15/name:HDA NVidia HDMI/DP,pcm=3
+/sys/class/input/input16/name:HDA NVidia HDMI/DP,pcm=7
+/sys/class/input/input17/name:HDA NVidia HDMI/DP,pcm=8
+/sys/class/input/input18/name:HDA NVidia HDMI/DP,pcm=9
+/sys/class/input/input19/name:HD-Audio Generic Rear Mic
+/sys/class/input/input2/name:SINO WEALTH Gaming KB 
+/sys/class/input/input20/name:HD-Audio Generic Front Mic
+/sys/class/input/input21/name:HD-Audio Generic Line
+/sys/class/input/input22/name:HD-Audio Generic Line Out Front
+/sys/class/input/input23/name:HD-Audio Generic Line Out Surround
+/sys/class/input/input24/name:HD-Audio Generic Line Out CLFE
+/sys/class/input/input25/name:HD-Audio Generic Front Headphone
+/sys/class/input/input3/name:SINO WEALTH Gaming KB  System Control
+/sys/class/input/input4/name:SINO WEALTH Gaming KB  Consumer Control
+/sys/class/input/input5/name:SINO WEALTH Gaming KB  Keyboard
+/sys/class/input/input9/name:USB Gaming Mouse

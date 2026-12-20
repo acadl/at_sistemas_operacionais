@@ -1,0 +1,18 @@
+=== ex11-3 | Efeito do chunking e do número de workers ===
+
+# Tamanho do bloco: mesmos 2.000.000 de pontos, 16 workers, só muda a divisão
+   n_tasks   chunk_size        tempo
+        16       125000      0.081 s
+        64        31250      0.086 s
+      1000         2000      0.084 s
+     20000          100      0.383 s
+    200000           10      4.036 s
+
+# Número de workers: mesmos 20.000.000 de pontos em 64 blocos (16 núcleos na máquina)
+   workers        tempo
+         1      5.171 s
+         2      2.561 s
+         4      1.341 s
+         8      0.693 s
+        16      0.611 s
+        32      0.632 s

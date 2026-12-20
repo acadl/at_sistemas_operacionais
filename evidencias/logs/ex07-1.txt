@@ -1,0 +1,58 @@
+=== ex07-1 | PID 1 e serviços ativos ===
+
+$ ps -p 1 -o pid,ppid,user,comm,args
+    PID    PPID USER     COMMAND         COMMAND
+      1       0 root     systemd         /usr/lib/systemd/systemd --system --deserialize=102 splash
+
+$ systemctl get-default
+graphical.target
+
+$ systemd-analyze
+Startup finished in 57.013s (firmware) + 5.905s (loader) + 7.489s (kernel) + 15.406s (userspace) = 1min 25.815s 
+graphical.target reached after 15.406s in userspace.
+
+$ systemd-analyze blame | head -n 6
+17.214s fstrim.service
+ 6.846s NetworkManager-wait-online.service
+ 4.978s plymouth-quit-wait.service
+ 2.878s snapd.seeded.service
+ 2.853s vboxdrv.service
+ 2.769s snapd.service
+
+$ systemctl list-units --type=service --state=running --no-legend --plain | cut -c1-120
+accounts-daemon.service       loaded active running Accounts Service
+avahi-daemon.service          loaded active running Avahi mDNS/DNS-SD Stack
+bluetooth.service             loaded active running Bluetooth service
+colord.service                loaded active running Manage, Install and Generate Color Profiles
+containerd.service            loaded active running containerd container runtime
+cron.service                  loaded active running Regular background program processing daemon
+cups-browsed.service          loaded active running Make remote CUPS printers available locally
+cups.service                  loaded active running CUPS Scheduler
+dbus.service                  loaded active running D-Bus System Message Bus
+docker.service                loaded active running Docker Application Container Engine
+fwupd.service                 loaded active running Firmware update daemon
+gdm.service                   loaded active running GNOME Display Manager
+ModemManager.service          loaded active running Modem Manager
+NetworkManager.service        loaded active running Network Manager
+packagekit.service            loaded active running PackageKit Daemon
+polkit.service                loaded active running Authorization Manager
+power-profiles-daemon.service loaded active running Power Profiles daemon
+rsyslog.service               loaded active running System Logging Service
+rtkit-daemon.service          loaded active running RealtimeKit Scheduling Policy Service
+snapd.service                 loaded active running Snap Daemon
+switcheroo-control.service    loaded active running Switcheroo Control Proxy service
+systemd-journald.service      loaded active running Journal Service
+systemd-logind.service        loaded active running User Login Management
+systemd-oomd.service          loaded active running Userspace Out-Of-Memory (OOM) Killer
+systemd-resolved.service      loaded active running Network Name Resolution
+systemd-timesyncd.service     loaded active running Network Time Synchronization
+systemd-udevd.service         loaded active running Rule-based Manager for Device Events and Files
+udisks2.service               loaded active running Disk Manager
+unattended-upgrades.service   loaded active running Unattended Upgrades Shutdown
+upower.service                loaded active running Daemon for power management
+user@1000.service             loaded active running User Manager for UID 1000
+uuidd.service                 loaded active running Daemon for generating UUIDs
+wpa_supplicant.service        loaded active running WPA supplicant
+
+$ systemctl --failed --no-legend
+● logrotate.service loaded failed failed Rotate log files

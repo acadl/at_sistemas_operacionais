@@ -1,0 +1,46 @@
+=== ex07-2 | Estado de um serviço essencial ===
+
+$ systemctl status systemd-journald --no-pager -l -n 4 | cut -c1-130
+● systemd-journald.service - Journal Service
+     Loaded: loaded (/usr/lib/systemd/system/systemd-journald.service; static)
+    Drop-In: /usr/lib/systemd/system/systemd-journald.service.d
+             └─nice.conf
+     Active: active (running) since Sat 2026-12-19 17:43:31 -03; 3h 43min ago
+ Invocation: e7deb0e35655478ab7ff98e37c02cdcd
+TriggeredBy: ○ systemd-journald-audit.socket
+             ● systemd-journald-dev-log.socket
+             ● systemd-journald.socket
+       Docs: man:systemd-journald.service(8)
+             man:journald.conf(5)
+   Main PID: 387 (systemd-journal)
+     Status: "Processing requests..."
+      Tasks: 1 (limit: 46697)
+   FD Store: 106 (limit: 4224)
+     Memory: 23.5M (peak: 24.6M)
+        CPU: 625ms
+     CGroup: /system.slice/systemd-journald.service
+             └─387 /usr/lib/systemd/systemd-journald
+
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: Time spent on flushing to /var/log/journal/f20cbc5a4bbc4359bcaefcae4792dcd8 is
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: System Journal (/var/log/journal/f20cbc5a4bbc4359bcaefcae4792dcd8) is 499.3M, 
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: Received client request to flush runtime journal.
+Dec 19 17:43:58 acadl-ubuntu systemd-journald[387]: Forwarding to syslog missed 1049 messages.
+
+$ systemctl is-active systemd-journald; systemctl is-enabled systemd-journald
+active
+static
+
+$ systemctl show systemd-journald -p MainPID,ActiveState,SubState,Restart,ActiveEnterTimestamp,ControlGroup
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Sat 2026-12-19 17:43:31 -03
+Restart=always
+MainPID=387
+ControlGroup=/system.slice/systemd-journald.service
+
+$ sudo journalctl -u systemd-journald --no-pager -n 5 | cut -c1-130
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: Runtime Journal (/run/log/journal/f20cbc5a4bbc4359bcaefcae4792dcd8) is 8M, max
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: Time spent on flushing to /var/log/journal/f20cbc5a4bbc4359bcaefcae4792dcd8 is
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: System Journal (/var/log/journal/f20cbc5a4bbc4359bcaefcae4792dcd8) is 499.3M, 
+Dec 19 17:43:31 acadl-ubuntu systemd-journald[387]: Received client request to flush runtime journal.
+Dec 19 17:43:58 acadl-ubuntu systemd-journald[387]: Forwarding to syslog missed 1049 messages.

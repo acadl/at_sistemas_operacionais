@@ -1,0 +1,43 @@
+=== ex02-1 | Navegação por /etc, /var/log e /usr/bin ===
+
+$ pwd
+/home/ailton-costa/Desktop/sistemas operacionais/at_sistemas_operacionais
+
+$ cd /etc && pwd
+/etc
+
+$ ls -lh | head -n 8
+total 1.3M
+drwxr-xr-x  2 root                 root                 4.0K Oct 10 15:48 ImageMagick-7
+drwxr-xr-x  5 root                 root                 4.0K Oct 10 15:47 ModemManager
+drwxr-xr-x  8 root                 root                 4.0K Oct 10 15:53 NetworkManager
+drwxr-xr-x  3 root                 root                 4.0K Apr 12  2026 OpenCL
+drwxr-xr-x  2 root                 root                 4.0K Oct 10 15:55 PackageKit
+drwxr-xr-x  3 root                 root                 4.0K Oct 10 15:50 UPower
+drwxr-xr-x 11 root                 root                 4.0K Oct 10 16:32 X11
+
+$ cd ../var/log && pwd
+/var/log
+
+$ ls -lah | head -n 14
+total 7.4M
+drwxrwxr-x  18 root              syslog          4.0K Dec 19 20:51 .
+drwxr-xr-x  14 root              root            4.0K Apr 15  2026 ..
+lrwxrwxrwx   1 root              root              39 Feb  9  2026 README -> ../../usr/share/doc/systemd/README.logs
+-rw-r--r--   1 root              root             174 Dec 19 20:50 alternatives.log
+-rw-r--r--   1 root              root            8.2K Nov  8 15:12 alternatives.log.1
+-rw-r--r--   1 root              root            3.6K Oct 25 15:49 alternatives.log.2.gz
+-rw-r--r--   1 root              root             751 Sep 20 10:09 alternatives.log.3.gz
+-rw-r--r--   1 root              root             109 Jul 20 22:03 alternatives.log.4.gz
+-rw-r--r--   1 root              root            3.3K May 30  2026 alternatives.log.5.gz
+-rw-r-----   1 root              adm                0 Dec 19 20:51 apport.log
+-rw-r-----   1 root              adm              475 Dec  1 23:43 apport.log.1
+-rw-r-----   1 root              adm              273 Nov 30 22:20 apport.log.2.gz
+-rw-r-----   1 root              adm              346 Nov 29 15:43 apport.log.3.gz
+
+$ cd - && cd ~ && pwd
+/etc
+/home/ailton-costa
+
+$ cd /usr/bin && ls | wc -l
+1774

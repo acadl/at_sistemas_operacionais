@@ -1,0 +1,33 @@
+=== ex10-1 | SIGSTOP, SIGCONT e SIGTERM ===
+
+# yes escreve sem parar: um processo longo que ocupa a CPU
+
+$ yes > /dev/null & PID=$!
+
+$ ps -o pid,ppid,stat,time,cmd -p $PID
+    PID    PPID STAT     TIME CMD
+ 137269  137267 R+   00:00:01 yes
+
+$ cpu_agora $PID
+CPU agora: 100.0%  estado: R
+
+$ kill -STOP $PID; sleep 0.3; ps -o pid,stat,time,cmd -p $PID
+    PID STAT     TIME CMD
+ 137269 T+   00:00:02 yes
+
+$ cpu_agora $PID
+CPU agora: 0.0%  estado: T
+
+# Pausado, o processo continua existindo, com memória e arquivos abertos
+
+$ kill -CONT $PID; sleep 0.3; ps -o pid,stat,time,cmd -p $PID
+    PID STAT     TIME CMD
+ 137269 R+   00:00:02 yes
+
+$ cpu_agora $PID
+CPU agora: 100.0%  estado: R
+
+# wait devolve 128 + número do sinal: 143 = 128 + 15 (SIGTERM)
+
+$ kill -TERM $PID; wait $PID; echo "código de saída: $?"
+código de saída: 143

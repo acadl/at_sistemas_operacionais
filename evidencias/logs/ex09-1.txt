@@ -1,0 +1,46 @@
+=== ex09-1 | O mesmo processo, dentro e fora do container ===
+
+$ docker run -d --name at-simples ubuntu:24.04 sleep 600
+42640159a7a8e2ba4d9777ed1a3ef36e7516de8d627d10616d35e035e1196088
+
+$ docker ps
+CONTAINER ID   IMAGE          COMMAND       CREATED        STATUS                  PORTS     NAMES
+42640159a7a8   ubuntu:24.04   "sleep 600"   1 second ago   Up Less than a second             at-simples
+
+# Visto de DENTRO do container: o sleep é o PID 1
+
+$ docker exec at-simples ps -ef
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  7 00:50 ?        00:00:00 sleep 600
+root           7       0 50 00:50 ?        00:00:00 ps -ef
+
+# Visto do HOST: o mesmo sleep tem um PID comum
+
+$ PID=$(docker inspect -f '{{.State.Pid}}' at-simples); echo $PID
+170835
+
+$ ps -o pid,ppid,user,stat,%cpu,%mem,cmd -p $PID
+    PID    PPID USER     STAT %CPU %MEM CMD
+ 170835  170810 root     Ss    6.2  0.0 sleep 600
+
+$ grep NSpid /proc/$PID/status
+NSpid:	170835	1
+
+# Kernel: o mesmo nos dois lados
+
+$ uname -r; docker exec at-simples uname -r
+7.0.0-43-generic
+7.0.0-43-generic
+
+# Namespaces: shell do host x processo do container
+
+$ sudo readlink /proc/$$/ns/{pid,mnt,net} /proc/$PID/ns/{pid,mnt,net}
+pid:[4026531836]
+mnt:[4026531832]
+net:[4026531833]
+pid:[4026532803]
+mnt:[4026532590]
+net:[4026532806]
+
+$ cat /proc/$PID/cgroup | tail -n 1
+0::/system.slice/docker-42640159a7a8e2ba4d9777ed1a3ef36e7516de8d627d10616d35e035e1196088.scope

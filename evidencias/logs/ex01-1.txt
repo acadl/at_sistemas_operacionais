@@ -1,0 +1,20 @@
+=== ex01-1 | Data, uptime, memória e disco ===
+
+$ date
+Sat Dec 19 21:07:02 -03 2026
+
+$ uptime
+ 21:07:02 up 23 min,  1 user,  load average: 1.19, 1.22, 1.06
+
+$ nproc
+16
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            38Gi       3.9Gi        31Gi       111Mi       3.3Gi        34Gi
+Swap:          7.6Gi          0B       7.6Gi
+
+$ df -h -x tmpfs -x squashfs -x efivarfs
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdc3       101G   59G   38G  61% /
+/dev/sdc1       1.1G  6.4M  1.1G   1% /boot/efi

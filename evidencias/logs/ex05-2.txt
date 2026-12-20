@@ -1,0 +1,33 @@
+=== ex05-2 | Processos que leem o sysfs ===
+
+# Um leitor do sysfs em segundo plano: relê as estatísticas do disco a cada 0,5 s
+
+$ ARQ=/sys/block/sda/stat
+
+$ bash -c 'exec 3<"$1"; while cat "$1" >/dev/null; do sleep 0.5; done' leitor "$ARQ" & PID=$!
+
+$ ps -o pid,ppid,user,stat,%cpu,%mem,etime,cmd -p $PID --ppid $PID
+    PID    PPID USER     STAT %CPU %MEM     ELAPSED CMD
+  94809   94804 ailton-+ S+    0.0  0.0       00:02 bash -c exec 3<"$1"; while cat "$1" >/dev/null; do sleep 0.5; done leitor /sys/block/sda/stat
+  94823   94809 ailton-+ S+    0.0  0.0       00:00 sleep 0.5
+
+$ ls -l /proc/$PID/fd/3
+lr-x------ 1 ailton-costa ailton-costa 64 Dec 19 21:22 /proc/94809/fd/3 -> /sys/devices/pci0000:00/0000:00:01.2/0000:02:00.1/ata1/host0/target0:0:0/0:0:0:0/block/sda/stat
+
+$ lsof -p $PID 2>/dev/null | grep -E "COMMAND|/sys/|sysfs"
+COMMAND   PID         USER  FD   TYPE DEVICE SIZE/OFF    NODE NAME
+bash    94809 ailton-costa   3r   REG   0,25     4096   47122 /sys/devices/pci0000:00/0000:00:01.2/0000:02:00.1/ata1/host0/target0:0:0/0:0:0:0/block/sda/stat
+
+$ kill $PID
+
+# lsblk também busca no sysfs o que mostra: os arquivos que ele abre
+
+$ strace -f -e trace=openat lsblk 2>&1 >/dev/null | grep -v ENOENT | grep -E "/sys|queue|size|dev" | head -n 8
+openat(AT_FDCWD, "/usr/lib/x86_64-linux-gnu/libudev.so.1", O_RDONLY|O_CLOEXEC) = 3
+openat(AT_FDCWD, "/sys/block", O_RDONLY|O_CLOEXEC) = 3
+openat(AT_FDCWD, "/sys/block/loop1/hidden", O_RDONLY|O_CLOEXEC) = 5
+openat(AT_FDCWD, "/sys/block/loop1/dev", O_RDONLY|O_CLOEXEC) = 5
+openat(AT_FDCWD, "/sys/dev/block/7:1", O_RDONLY|O_CLOEXEC) = 5
+openat(5, "size", O_RDONLY|O_CLOEXEC)   = 6
+openat(AT_FDCWD, "/sys/block/loop29/hidden", O_RDONLY|O_CLOEXEC) = 5
+openat(AT_FDCWD, "/sys/block/loop29/dev", O_RDONLY|O_CLOEXEC) = 5

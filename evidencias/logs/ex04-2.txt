@@ -1,0 +1,37 @@
+=== ex04-2 | Escalonador em ação: nice 0 x nice 10 ===
+
+# Dois laços infinitos disputam o MESMO núcleo: um com nice 0, outro com nice 10
+
+$ taskset -c 0 bash -c 'while :; do :; done' & A=$!
+
+$ taskset -c 0 nice -n 10 bash -c 'while :; do :; done' & B=$!
+
+$ ps -o pid,cls,pri,ni,psr,stat,etime,time,cmd -p $A,$B
+    PID CLS PRI  NI PSR STAT     ELAPSED     TIME CMD
+  41155  TS  19   0   0 R+         00:05 00:00:04 bash -c while :; do :; done
+  41156  TS   9  10   0 RN+        00:05 00:00:00 bash -c while :; do :; done
+
+$ top -b -d 3 -n 2 -p $A,$B | tail -n 3
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  41155 ailton-+  20   0   10548   3672   3392 R  90.3   0.0   0:07.42 bash
+  41156 ailton-+  30  10   10548   3704   3424 R  10.0   0.0   0:00.80 bash
+
+# Trocas de contexto: involuntárias = o kernel tirou o processo da CPU
+
+$ grep ctxt /proc/$A/status /proc/$B/status
+/proc/41155/status:voluntary_ctxt_switches:	0
+/proc/41155/status:nonvoluntary_ctxt_switches:	305
+/proc/41156/status:voluntary_ctxt_switches:	0
+/proc/41156/status:nonvoluntary_ctxt_switches:	270
+
+# Aumentar o nice de A para 10 iguala a disputa
+
+$ renice -n 10 -p $A
+41155 (process ID) old priority 0, new priority 10
+
+$ top -b -d 3 -n 2 -p $A,$B | tail -n 3
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  41155 ailton-+  30  10   10548   3672   3392 R  50.0   0.0   0:09.03 bash
+  41156 ailton-+  30  10   10548   3704   3424 R  50.0   0.0   0:02.40 bash
+
+$ kill $A $B

@@ -1,0 +1,94 @@
+=== ex11-1 | Processos e CPU durante a execução paralela ===
+
+$ python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log > laboratorio/ex11.txt & PID=$!
+
+# O processo principal e os workers (PPID = processo principal)
+
+$ pstree -p $PID
+python3(177498)-+-python3(177500)
+                |-python3(177501)
+                |-python3(177502)
+                |-python3(177503)
+                |-python3(177504)
+                |-python3(177505)
+                |-python3(177506)
+                |-python3(177507)
+                |-python3(177508)
+                |-python3(177509)
+                |-python3(177510)
+                |-python3(177511)
+                |-python3(177512)
+                |-python3(177513)
+                |-python3(177514)
+                |-python3(177515)
+                |-{python3}(177516)
+                |-{python3}(177517)
+                `-{python3}(177518)
+
+$ ps -o pid,ppid,user,psr,stat,%cpu,%mem,rss,etime,cmd -p $PID --ppid $PID
+    PID    PPID USER     PSR STAT %CPU %MEM   RSS     ELAPSED CMD
+ 177498  177496 ailton-+  14 Rl+   3.7  0.0 25980       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177500  177498 ailton-+   7 R+    101  0.0 20040       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177501  177498 ailton-+   8 R+    101  0.0 20040       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177502  177498 ailton-+   5 R+    100  0.0 20040       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177503  177498 ailton-+  12 R+    100  0.0 20040       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177504  177498 ailton-+  11 R+    100  0.0 20040       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177505  177498 ailton-+  10 R+    100  0.0 20044       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177506  177498 ailton-+   0 R+    101  0.0 20044       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177507  177498 ailton-+   1 R+    101  0.0 20052       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177508  177498 ailton-+   4 R+    100  0.0 20056       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177509  177498 ailton-+  13 R+    100  0.0 20056       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177510  177498 ailton-+   9 R+    100  0.0 20056       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177511  177498 ailton-+   3 R+    100  0.0 20060       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177512  177498 ailton-+   2 R+    101  0.0 20060       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177513  177498 ailton-+  14 R+   96.6  0.0 20060       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177514  177498 ailton-+   6 R+    100  0.0 20060       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+ 177515  177498 ailton-+  15 R+    101  0.0 20064       00:02 python3 src/monte_carlo.py --modo paralelo --samples 1280000000 --workers 16 --n-tasks 512 --log-file logs/ex11-monitor.log
+
+# CPU de cada processo, média de 3 s (%CPU; a coluna CPU é o núcleo)
+
+$ pidstat -u -p $PID,$(pgrep -d, -P $PID) 3 1 | grep -v Average
+Linux 7.0.0-43-generic (acadl-ubuntu) 	12/19/26 	_x86_64_	(16 CPU)
+
+21:53:04      UID       PID    %usr %system  %guest   %wait    %CPU   CPU  Command
+21:53:07     1000    177498    0.67    0.00    0.00    0.67    0.67     3  python3
+21:53:07     1000    177500  100.00    0.00    0.00    0.00  100.00     7  python3
+21:53:07     1000    177501  100.00    0.00    0.00    0.00  100.00     8  python3
+21:53:07     1000    177502  100.00    0.00    0.00    0.00  100.00     5  python3
+21:53:07     1000    177503  100.00    0.00    0.00    0.00  100.00    12  python3
+21:53:07     1000    177504   97.33    1.33    0.00    1.00   98.67     3  python3
+21:53:07     1000    177505  100.00    0.00    0.00    0.00  100.00    10  python3
+21:53:07     1000    177506  100.00    0.00    0.00    0.00  100.00     0  python3
+21:53:07     1000    177507  100.00    0.00    0.00    0.00  100.00     1  python3
+21:53:07     1000    177508  100.00    0.00    0.00    0.33  100.00     4  python3
+21:53:07     1000    177509  100.00    0.00    0.00    0.00  100.00    13  python3
+21:53:07     1000    177510  100.00    0.00    0.00    0.00  100.00     9  python3
+21:53:07     1000    177511  100.00    0.00    0.00    0.33  100.00    11  python3
+21:53:07     1000    177512   99.67    0.00    0.00    0.00   99.67     2  python3
+21:53:07     1000    177513  100.00    0.00    0.00    0.00  100.00    14  python3
+21:53:07     1000    177514  100.00    0.00    0.00    0.00  100.00     6  python3
+21:53:07     1000    177515  100.00    0.00    0.00    0.00  100.00    15  python3
+
+
+$ uptime
+ 21:53:07 up  1:09,  1 user,  load average: 2.51, 1.58, 1.76
+
+# O log cresce enquanto o cálculo roda
+
+$ wc -l < logs/ex11-monitor.log; sleep 2; wc -l < logs/ex11-monitor.log
+112
+156
+
+$ grep PROGRESSO logs/ex11-monitor.log | tail -n 3
+2026-12-19 21:53:08.216 | pid=177498 | PROGRESSO |  15.6% | blocos 80/512 | pi parcial=3.141565
+2026-12-19 21:53:08.717 | pid=177498 | PROGRESSO |  15.6% | blocos 80/512 | pi parcial=3.141565
+2026-12-19 21:53:09.217 | pid=177498 | PROGRESSO |  18.8% | blocos 96/512 | pi parcial=3.141553
+
+$ grep MONITOR logs/ex11-monitor.log | tail -n 3
+2026-12-19 21:53:09.215 | pid=177498 | MONITOR   | tarefa=18 ciclo=7 atraso=1.09 ms
+2026-12-19 21:53:09.215 | pid=177498 | MONITOR   | tarefa=19 ciclo=7 atraso=1.09 ms
+2026-12-19 21:53:09.215 | pid=177498 | MONITOR   | tarefa=20 ciclo=7 atraso=1.08 ms
+
+Interrompido antes do fim.
+
+# Observação concluída; a simulação foi encerrada com SIGTERM.

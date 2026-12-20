@@ -1,0 +1,31 @@
+=== ex10-2 | SIGTERM ignorado x SIGKILL ===
+
+# Este processo intercepta o SIGTERM e decide continuar
+
+$ bash -c 'trap "echo [processo] SIGTERM recebido e ignorado" TERM; while :; do sleep 0.2; done' & PID=$!
+
+$ kill -TERM $PID; sleep 0.5; ps -o pid,stat,etime,cmd -p $PID
+[processo] SIGTERM recebido e ignorado
+    PID STAT     ELAPSED CMD
+ 139768 S+         00:01 bash -c trap "echo [processo] SIGTERM recebido e ignorado" TERM; while :; do sleep 0.2; done
+
+# SigCgt = sinais capturados (máscara em hexadecimal; 0x4000 = SIGTERM)
+
+$ grep -E "SigCgt" /proc/$PID/status
+SigCgt:	0000000000014000
+
+# SIGKILL é aplicado pelo kernel e não pode ser capturado: 137 = 128 + 9
+
+$ kill -KILL $PID; wait $PID; echo "código de saída: $?"
+scripts/comum.sh: line 19: 139768 Killed                     bash -c 'trap "echo [processo] SIGTERM recebido e ignorado" TERM; while :; do sleep 0.2; done'
+código de saída: 137
+
+$ ps -p $PID || echo "processo não existe mais"
+    PID TTY          TIME CMD
+processo não existe mais
+
+$ kill -l | head -n 4
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
+16) SIGSTKFLT	17) SIGCHLD	18) SIGCONT	19) SIGSTOP	20) SIGTSTP

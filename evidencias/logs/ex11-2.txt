@@ -1,0 +1,42 @@
+=== ex11-2 | Comparação serial x paralela ===
+
+$ python3 src/monte_carlo.py --modo comparar --samples 320000000 --workers 16 --n-tasks 128 --log-file logs/ex11.log
+=== CONFIGURAÇÃO ===
+  Python 3.14.4, 16 núcleo(s) disponível(is)
+  samples=320000000  workers=16  n_tasks=128  chunk_size=2500000
+
+=== VERSÃO SERIAL (PID 182072) ===
+  pi estimado   : 3.14160363
+  Erro absoluto : 0.00001097
+  Tempo serial  : 80.819 s
+
+=== VERSÃO PARALELA ===
+  PID principal: 182072
+  PIDs workers : 182119 182123 182128 182121 182116 182124 182125 182127 182129 182131 182130 182118 182126 182117 182120 182122
+  Blocos por worker: 182116: 8, 182117: 8, 182118: 8, 182119: 8, 182120: 8, 182121: 8, 182122: 8, 182123: 8, 182124: 8, 182125: 8, 182126: 8, 182127: 8, 182128: 8, 182129: 8, 182130: 8, 182131: 8
+  Tarefas asyncio  : 20 (180 ciclos completos)
+  Atraso dos monitores: médio 0.63 ms, máximo 1.11 ms
+  Log: logs/ex11.log
+  pi estimado   : 3.14163667
+  Erro absoluto : 0.00004402
+  Tempo paralelo: 9.266 s
+
+=== COMPARAÇÃO ===
+                         Serial      Paralela
+  Tempo (s)              80.819         9.266
+  pi estimado        3.14160363    3.14163667
+  Erro absoluto      0.00001097    0.00004402
+  math.pi = 3.14159265
+
+  Speedup    Sp = Ts / Tp = 8.72x
+  Eficiência E  = Sp / 16 = 54.5%
+  Fração não paralelizada estimada (Amdahl): f = 5.56%
+  Limite teórico com infinitos núcleos     : 1 / f = 18.0x
+
+$ grep -v MONITOR logs/ex11.log | tail -n 6
+2026-12-19 21:55:44.579 | pid=182072 | WORKER    | worker_pid=182127 blocos=8
+2026-12-19 21:55:44.579 | pid=182072 | WORKER    | worker_pid=182128 blocos=8
+2026-12-19 21:55:44.579 | pid=182072 | WORKER    | worker_pid=182129 blocos=8
+2026-12-19 21:55:44.579 | pid=182072 | WORKER    | worker_pid=182130 blocos=8
+2026-12-19 21:55:44.579 | pid=182072 | WORKER    | worker_pid=182131 blocos=8
+2026-12-19 21:55:44.579 | pid=182072 | FIM       | pi=3.14163667 tempo=9.266s

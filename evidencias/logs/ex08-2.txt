@@ -1,0 +1,79 @@
+=== ex08-2 | Processos criados pelo apt-get ===
+
+$ sudo apt-get update > laboratorio/apt-update.txt 2>&1 & PID=$!
+
+# Fotografias dos processos enquanto o comando roda: PID, PPID, usuário, estado, %CPU, comando
+
+[21:41:58.5]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+
+[21:41:58.8]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.0 apt-get update
+ 164625  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164626  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164627  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164628  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164629  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164638  164624 _apt     S     0.0 /usr/lib/apt/methods/https
+
+[21:42:02.1]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.2 apt-get update
+ 164625  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164626  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164627  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164628  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164629  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164638  164624 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164784  164608 _apt     S     0.0 /usr/lib/apt/methods/gpgv
+
+[21:42:06.2]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.1 apt-get update
+ 164625  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164626  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164627  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164628  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164629  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164638  164624 _apt     S     0.1 /usr/lib/apt/methods/https
+ 164784  164608 _apt     S     0.0 /usr/lib/apt/methods/gpgv
+ 164951  164624 _apt     S     0.0 /usr/lib/apt/methods/gpgv
+
+[21:42:06.4]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.1 apt-get update
+ 164625  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164626  164608 _apt     S     0.0 /usr/lib/apt/methods/http
+ 164627  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164628  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164629  164608 _apt     S     0.0 /usr/lib/apt/methods/https
+ 164784  164608 _apt     S     0.0 /usr/lib/apt/methods/gpgv
+
+[21:42:08.5]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.1 apt-get update
+
+[21:42:08.2]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     S     0.1 apt-get update
+ 165039  164608 root     S     0.0 apt-get update
+
+[21:42:10.3]
+ 164600  164598 root     S+    0.0 sudo apt-get update
+ 164607  164600 root     Ss+   0.0 sudo apt-get update
+ 164608  164607 root     R     1.7 apt-get update
+
+$ tail -n 3 laboratorio/apt-update.txt
+Hit:6 https://dl.google.com/linux/chrome-stable/deb stable InRelease
+Hit:7 http://security.ubuntu.com/ubuntu resolute-security InRelease
+Reading package lists...
+
+$ pgrep -a apt-get || echo "nenhum processo do apt-get restante"
+nenhum processo do apt-get restante

@@ -1,0 +1,54 @@
+=== ex01-2 | Processos ativos ===
+
+$ ps -e --no-headers | wc -l
+387
+
+# Os 12 processos que mais usam CPU
+
+$ ps -eo pid,ppid,user,%cpu,%mem,rss,stat,comm --sort=-%cpu | head -n 13
+    PID    PPID USER     %CPU %MEM   RSS STAT COMMAND
+  22166   22162 ailton-+  100  0.0  4668 R+   ps
+   5394    4904 ailton-+  6.8  1.3 542988 Ssl gnome-shell
+   8611    7682 ailton-+  5.6  1.4 571792 Sl  chrome
+   7662    5394 ailton-+  3.5  1.0 437052 Sl  chrome
+   7708    7679 ailton-+  2.7  0.9 371512 Sl  chrome
+   9515    7682 ailton-+  1.6  1.0 438688 Sl  chrome
+   7992    7682 ailton-+  1.0  0.8 327900 Sl  chrome
+   9074    7682 ailton-+  0.8  0.7 288040 Sl  chrome
+   9549    4904 ailton-+  0.7  0.6 279480 Sl  ptyxis
+   7713    7662 ailton-+  0.5  0.3 149852 Sl  chrome
+  20617    7682 ailton-+  0.3  0.3 131536 Sl  chrome
+      1       0 root      0.2  0.0 17928 Ss   systemd
+
+# Os 8 que mais usam memória
+
+$ ps -eo pid,user,%cpu,%mem,rss,comm --sort=-%mem | head -n 9
+    PID USER     %CPU %MEM   RSS COMMAND
+   8611 ailton-+  5.6  1.4 571792 chrome
+   5394 ailton-+  6.8  1.3 542988 gnome-shell
+   9515 ailton-+  1.6  1.0 438688 chrome
+   7662 ailton-+  3.5  1.0 437052 chrome
+   7708 ailton-+  2.7  0.9 371512 chrome
+   7992 ailton-+  1.0  0.8 327900 chrome
+   9074 ailton-+  0.8  0.7 288040 chrome
+   9549 ailton-+  0.7  0.6 279480 ptyxis
+
+# Processos críticos presentes neste sistema
+
+$ ps -eo pid,ppid,user,%cpu,%mem,comm | grep -E "PID|systemd|kthreadd|dbus-daemon|NetworkManager|sshd|dockerd|containerd$"
+    PID    PPID USER     %CPU %MEM COMMAND
+      1       0 root      0.2  0.0 systemd
+      2       0 root      0.0  0.0 kthreadd
+    387       1 root      0.0  0.0 systemd-journal
+    426       1 systemd+  0.0  0.0 systemd-timesyn
+    430       1 systemd+  0.0  0.0 systemd-resolve
+    434       1 root      0.0  0.0 systemd-udevd
+   1214       1 systemd+  0.0  0.0 systemd-oomd
+   1874       1 message+  0.0  0.0 dbus-daemon
+   1910       1 root      0.0  0.0 systemd-logind
+   2049       1 root      0.0  0.0 NetworkManager
+   2613       1 root      0.0  0.1 containerd
+   4357       1 root      0.0  0.2 dockerd
+   4904       1 ailton-+  0.0  0.0 systemd
+   4932    4904 ailton-+  0.0  0.0 dbus-daemon
+   5536    5529 ailton-+  0.0  0.0 dbus-daemon

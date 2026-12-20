@@ -1,0 +1,45 @@
+=== ex06-2 | Processos que acessam o armazenamento ===
+
+# Gera escrita real em um arquivo comum (nunca direto no dispositivo)
+
+$ timeout 20 bash -c 'while :; do dd if=/dev/zero of=teste.bin bs=1M count=200 conv=fsync status=none; done' & PID=$!
+
+$ lsof teste.bin
+COMMAND    PID         USER FD   TYPE DEVICE  SIZE/OFF    NODE NAME
+dd      158131 ailton-costa 4w   REG   8,35 209715200 3711282 teste.bin
+
+# Leitura e escrita por processo (média de 3 s)
+
+$ sudo pidstat -d 3 1 | grep -v Average
+Linux 7.0.0-43-generic (acadl-ubuntu) 	12/19/26 	_x86_64_	(16 CPU)
+
+21:38:52      UID       PID   kB_rd/s   kB_wr/s kB_ccwr/s iodelay  Command
+21:38:55        0       332      0.00     11.92      0.00       0  jbd2/sdc3-8
+21:38:55     1000      7662      0.00      1.32      0.00       0  chrome
+21:38:55     1000    158127      0.00 135629.14      0.00       0  bash
+21:38:55     1000    158144      0.00  67814.57      0.00       0  dd
+
+
+# Uso por dispositivo no mesmo período
+
+$ iostat -dxy -k 3 1 | grep -vE "loop|ram" | cut -c1-130
+Linux 7.0.0-43-generic (acadl-ubuntu) 	12/19/26 	_x86_64_	(16 CPU)
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dk
+sda              0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0
+sdb              0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0
+sdc              1.00      4.00     0.00   0.00  163.33     4.00   35.67 135372.00    10.67  23.02  282.50  3795.48    0.00      0
+
+
+
+# Processos com arquivos abertos na partição raiz
+
+$ sudo lsof -w / 2>/dev/null | awk 'NR > 1 {print $1}' | sort | uniq -c | sort -nr | head -n 8
+   2738 chrome
+    580 evolution
+    420 gnome-she
+    404 xdg-deskt
+    310 gjs
+    240 ptyxis
+    210 mutter-x1
+    145 goa-daemo

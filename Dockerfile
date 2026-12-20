@@ -1,5 +1,5 @@
 # Imagem oficial do Python sobre Debian (Linux), variante enxuta
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 # Mostra os prints na hora em `docker logs`, sem esperar o buffer encher
 ENV PYTHONUNBUFFERED=1

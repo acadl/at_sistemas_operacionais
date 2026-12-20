@@ -1,0 +1,52 @@
+=== ex02-2 | Tipo e conteúdo dos arquivos ===
+
+# file lê o conteúdo, não a extensão
+
+$ file /etc/hosts /etc/os-release /usr/bin/ls /bin/sh /var/log/dpkg.log /var/log/wtmp /dev/null
+/etc/hosts:        ASCII text
+/etc/os-release:   symbolic link to ../usr/lib/os-release
+/usr/bin/ls:       symbolic link to ../lib/cargo/bin/coreutils/ls
+/bin/sh:           symbolic link to dash
+/var/log/dpkg.log: ASCII text
+/var/log/wtmp:     data
+/dev/null:         character special (1/3)
+
+$ file -L /bin/sh
+/bin/sh: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=4fb1ca0909b70880d403d990202c4989ef1e8415, for GNU/Linux 3.2.0, stripped
+
+# Leitura sem edição
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=resolute
+LOGO=ubuntu-logo
+
+$ head -n 5 /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+bin:x:2:2:bin:/bin:/usr/sbin/nologin
+sys:x:3:3:sys:/dev:/usr/sbin/nologin
+sync:x:4:65534:sync:/bin:/bin/sync
+
+$ tail -n 5 /var/log/dpkg.log
+2026-12-19 20:50:58 status half-configured libc-bin:amd64 2.43-2ubuntu2.7
+2026-12-19 20:50:58 status installed libc-bin:amd64 2.43-2ubuntu2.7
+2026-12-19 20:50:58 trigproc man-db:amd64 2.13.1-1build1 <none>
+2026-12-19 20:50:58 status half-configured man-db:amd64 2.13.1-1build1
+2026-12-19 20:51:04 status installed man-db:amd64 2.13.1-1build1
+
+# A data de modificação não muda com a leitura
+
+$ stat -c "%n | modificado: %y | permissões: %A | dono: %U" /etc/passwd /var/log/dpkg.log
+/etc/passwd | modificado: 2026-10-10 16:32:03.726636295 -0300 | permissões: -rw-r--r-- | dono: root
+/var/log/dpkg.log | modificado: 2026-12-19 20:51:04.203114773 -0300 | permissões: -rw-r--r-- | dono: root

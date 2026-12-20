@@ -1,0 +1,37 @@
+=== ex02-3 | Processos que leem os arquivos ===
+
+# tail -F mantém o log aberto em segundo plano, só para leitura
+
+$ tail -F /var/log/dpkg.log > /dev/null 2>&1 & PID=$!
+
+$ ps -o pid,ppid,user,%cpu,%mem,stat,cmd -p $PID
+    PID    PPID USER     %CPU %MEM STAT CMD
+  28888   28886 ailton-+  0.0  0.0 Sl+  tail -F /var/log/dpkg.log
+
+# Na coluna FD, o "r" indica arquivo aberto só para leitura
+
+$ lsof -p $PID 2>/dev/null | grep -E "COMMAND|dpkg.log"
+COMMAND   PID         USER  FD      TYPE DEVICE SIZE/OFF    NODE NAME
+tail    28888 ailton-costa   6r      REG   8,35    27910 1179706 /var/log/dpkg.log
+
+$ ls -l /proc/$PID/fd
+total 0
+lr-x------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 0 -> /dev/null
+l-wx------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 1 -> /dev/null
+l-wx------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 2 -> /dev/null
+lr-x------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 3 -> anon_inode:inotify
+lrwx------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 4 -> anon_inode:[eventpoll]
+lrwx------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 5 -> anon_inode:[eventfd]
+lr-x------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 6 -> /var/log/dpkg.log
+lr-x------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 7 -> pipe:[81551]
+l-wx------ 1 ailton-costa ailton-costa 64 Dec 19 21:10 8 -> pipe:[81551]
+
+# Caminho inverso: partindo do arquivo, achar quem o lê
+
+$ lsof /var/log/dpkg.log 2>/dev/null
+COMMAND   PID         USER FD   TYPE DEVICE SIZE/OFF    NODE NAME
+tail    28888 ailton-costa 6r   REG   8,35    27910 1179706 /var/log/dpkg.log
+
+$ kill $PID; sleep 0.5; ps -p $PID || echo "processo encerrado"
+    PID TTY          TIME CMD
+processo encerrado

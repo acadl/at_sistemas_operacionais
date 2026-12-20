@@ -1,0 +1,36 @@
+=== ex08-1 | Gerenciador de pacotes e simulação ===
+
+$ grep -E "^(PRETTY_NAME|ID|ID_LIKE)=" /etc/os-release
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+ID=ubuntu
+ID_LIKE=debian
+
+$ command -v apt apt-get dpkg
+/usr/bin/apt
+/usr/bin/apt-get
+/usr/bin/dpkg
+
+$ apt --version; dpkg --version | head -n 1
+apt 3.2.1 (amd64)
+Debian 'dpkg' package management program version 1.23.7 (amd64).
+
+$ dpkg -l | grep -c ^ii
+2486
+
+# Inst = desempacotar, Conf = configurar. Com -s, nada é alterado.
+
+$ apt-get install -s cowsay | tail -n 8
+Solving dependencies...
+Suggested packages:
+  filters cowsay-off
+The following NEW packages will be installed:
+  cowsay
+0 upgraded, 1 newly installed, 0 to remove and 158 not upgraded.
+Inst cowsay (3.03+dfsg2-8build1 Ubuntu:26.04/resolute [all])
+Conf cowsay (3.03+dfsg2-8build1 Ubuntu:26.04/resolute [all])
+
+$ dpkg -s cowsay 2>&1 | head -n 1
+dpkg-query: package 'cowsay' is not installed and no information is available
+
+$ apt-get upgrade -s | grep -E "^[0-9]+ upgraded"
+150 upgraded, 0 newly installed, 0 to remove and 8 not upgraded.
